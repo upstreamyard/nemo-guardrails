@@ -1,6 +1,6 @@
 # NeMo Guardrails with sensitive data detection (Microsoft Presidio and the spaCy
 # en_core_web_lg model, ~600 MB). Adds the `sdd` extra that the base image leaves out.
-ARG BASE=upstreamyard/nemo-guardrails:0.24
+ARG BASE=upstreamyard/nemo-guardrails:0.25
 FROM ${BASE}
 USER root
 RUN pip --python /opt/venv/bin/python install --no-cache-dir \

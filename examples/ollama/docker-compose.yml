@@ -23,7 +23,7 @@ services:
         condition: service_healthy
 
   nemo-guardrails:
-    image: upstreamyard/nemo-guardrails:0.24
+    image: upstreamyard/nemo-guardrails:0.25
     restart: unless-stopped
     ports:
       - "8000:8000"

@@ -1,6 +1,6 @@
 <img src="https://upstreamyard.github.io/helm-charts/logo.png" alt="upstreamyard logo" width="120" align="right">
 
-# NeMo Guardrails Docker image (NVIDIA NeMo Guardrails 0.24)
+# NeMo Guardrails Docker image (NVIDIA NeMo Guardrails 0.25)
 
 > Have any questions, feedback or need help (e.g. setup, hardened images, etc.)? Reach out to [contact@upstreamyard.com](mailto:contact@upstreamyard.com)
 
@@ -15,9 +15,9 @@ Production-ready, multi-arch (`amd64`, `arm64`) and signed **NeMo Guardrails Doc
 
 | Tag | Follows |
 |---|---|
-| `0.24.1`, `0.24`, `latest` | NeMo Guardrails 0.24.x, the newest release |
+| `0.25.0`, `0.25`, `latest` | NeMo Guardrails 0.25.x, the newest release |
 
-New NeMo Guardrails releases are built within 24 hours of their GitHub release. Pin `0.24` to get patch releases automatically.
+New NeMo Guardrails releases are built within 24 hours of their GitHub release. Pin `0.25` to get patch releases automatically.
 
 ## Why this NeMo Guardrails image
 
@@ -59,7 +59,7 @@ NVIDIA publishes no ready-made image of the open-source NeMo Guardrails server; 
 ```bash
 docker run -d --name nemo-guardrails -p 8000:8000 \
   -e OPENAI_API_KEY=sk-... \
-  upstreamyard/nemo-guardrails:0.24
+  upstreamyard/nemo-guardrails:0.25
 ```
 
 Send a request like to OpenAI; the `model` field picks the model:
@@ -86,7 +86,7 @@ The main model is `gpt-4o-mini` on OpenAI. The `model` field of a request replac
 ```bash
 docker run -d -p 8000:8000 \
   -e MAIN_MODEL_BASE_URL=http://vllm:8000/v1 -e OPENAI_API_KEY=token-or-anything \
-  upstreamyard/nemo-guardrails:0.24
+  upstreamyard/nemo-guardrails:0.25
 ```
 
 `MAIN_MODEL_BASE_URL` and `MAIN_MODEL_ENGINE` only apply to requests with a `model` field. The Chat UI sends none, so it always uses the model from `config.yml`; for the Chat UI, set the model and its `base_url` in your own config, like the [Ollama example](https://github.com/upstreamyard/nemo-guardrails/blob/main/examples/ollama/config/config.yml).
@@ -101,7 +101,7 @@ Mount your configuration folder at `/config`. Two layouts work:
 ```bash
 docker run -d -p 8000:8000 -e OPENAI_API_KEY=sk-... \
   -v "$PWD/configs:/config:ro" \
-  upstreamyard/nemo-guardrails:0.24 server --config=/config --default-config-id=my_config
+  upstreamyard/nemo-guardrails:0.25 server --config=/config --default-config-id=my_config
 ```
 
 A configuration can contain an `actions.py` with your own Python actions, used from Colang flows; no image rebuild needed. NeMo Guardrails' docs explain [configurations](https://docs.nvidia.com/nemo/guardrails/configure-guardrails/yaml-schema), the [guardrail catalog](https://docs.nvidia.com/nemo/guardrails/configure-guardrails/guardrail-catalog) and [custom actions](https://docs.nvidia.com/nemo/guardrails/configure-guardrails/actions/creating-actions).
@@ -111,7 +111,7 @@ A configuration can contain an `actions.py` with your own Python actions, used f
 The server loads a configuration on the first request that uses it, so a broken one only shows up as a `400` on that request. `check-config`, added by this image, builds every configuration in a folder the way the server does, without calling an LLM and without an API key:
 
 ```bash
-docker run --rm -v "$PWD/config:/config:ro" upstreamyard/nemo-guardrails:0.24 check-config
+docker run --rm -v "$PWD/config:/config:ro" upstreamyard/nemo-guardrails:0.25 check-config
 # ok     config
 # FAILED config: InvalidRailsConfigurationError: The provided input rail flow `self check inptu` does not exist
 ```
@@ -146,7 +146,7 @@ The command is `nemoguardrails server` with these options:
 | `--config` | `/config` | Configuration folder |
 | `--default-config-id` | `config` | Configuration for requests without `config_id` |
 | `--port` | `8000` | Listening port |
-| `--prefix` | – | Path prefix, e.g. `/guardrails`. In 0.24.1 it only works with several configurations in sub-folders: with one configuration, every request fails with `400` (tested). |
+| `--prefix` | – | Path prefix, e.g. `/guardrails`. In 0.24.1 and 0.25.0 it only works with several configurations in sub-folders: with one configuration, every request fails with `400` (tested). |
 
 `--auto-reload` reloads changed configurations; NVIDIA advises against it in production.
 
@@ -174,7 +174,7 @@ Set `OTEL_EXPORTER_OTLP_ENDPOINT` and the container starts the server through `o
 ```bash
 docker run -d -p 8000:8000 -e OPENAI_API_KEY=sk-... \
   -e OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318 \
-  -v "$PWD/config:/config:ro" upstreamyard/nemo-guardrails:0.24
+  -v "$PWD/config:/config:ro" upstreamyard/nemo-guardrails:0.25
 ```
 
 - **Traces:** enable them in the configuration. Tested: spans `guardrails.request`, `guardrails.rail`, `guardrails.action` and one per LLM call arrive at an OpenTelemetry Collector. Message content isn't captured by default.
@@ -214,7 +214,7 @@ Install extra Python packages as root into `/opt/venv`, then switch back to UID 
 **PII detection with Presidio** (the `sdd` extra, left out here because its spaCy model adds ~1.3 GB): [`examples/pii-detection`](https://github.com/upstreamyard/nemo-guardrails/tree/main/examples/pii-detection). Tested: messages with an email address or card number are blocked, emails in answers are masked as `<EMAIL_ADDRESS>`.
 
 ```dockerfile
-FROM upstreamyard/nemo-guardrails:0.24
+FROM upstreamyard/nemo-guardrails:0.25
 USER root
 RUN pip --python /opt/venv/bin/python install --no-cache-dir \
     "presidio-analyzer>=2.2" "presidio-anonymizer>=2.2" \
@@ -225,7 +225,7 @@ USER 10001:10001
 **LangChain providers** that aren't OpenAI-compatible (Anthropic, Vertex AI, Cohere, …): [`examples/langchain`](https://github.com/upstreamyard/nemo-guardrails/tree/main/examples/langchain). `langchain-community` is required too, although NVIDIA's docs only name `langchain` and the provider package. Tested up to the provider: the request reached Anthropic's API (we had no key for a full answer).
 
 ```dockerfile
-FROM upstreamyard/nemo-guardrails:0.24
+FROM upstreamyard/nemo-guardrails:0.25
 USER root
 RUN pip --python /opt/venv/bin/python install --no-cache-dir langchain langchain-community langchain-anthropic
 USER 10001:10001
@@ -257,11 +257,11 @@ ENV NEMOGUARDRAILS_LLM_FRAMEWORK=langchain
 Images are signed keylessly with [cosign](https://github.com/sigstore/cosign) and include an SBOM and SLSA provenance:
 
 ```bash
-cosign verify upstreamyard/nemo-guardrails:0.24 \
+cosign verify upstreamyard/nemo-guardrails:0.25 \
   --certificate-identity-regexp '^https://github.com/upstreamyard/nemo-guardrails/' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 
-docker buildx imagetools inspect upstreamyard/nemo-guardrails:0.24 --format '{{ json .SBOM }}'
+docker buildx imagetools inspect upstreamyard/nemo-guardrails:0.25 --format '{{ json .SBOM }}'
 ```
 
 ## How it's built

@@ -7,7 +7,7 @@ Instructions for AI agents and coding assistants working with this repository or
 | Key | Value |
 |---|---|
 | Image | `upstreamyard/nemo-guardrails` (Docker Hub), `ghcr.io/upstreamyard/nemo-guardrails` |
-| Tags | `<version>` (e.g. `0.24.1`), `<major>.<minor>` (`0.24`), `latest` |
+| Tags | `<version>` (e.g. `0.25.0`), `<major>.<minor>` (`0.25`), `latest` |
 | Platforms | `linux/amd64`, `linux/arm64` |
 | Port | `8000` |
 | API | `POST /v1/chat/completions` (OpenAI-compatible; guardrails options under `"guardrails": {...}`), `POST /v1/checks`, `GET /v1/rails/configs`, `GET /v1/models` |
@@ -27,7 +27,7 @@ Rules that avoid the common failures:
 - **LLM:** the default config needs `OPENAI_API_KEY`. For another OpenAI-compatible server (vLLM, Ollama, NIM, LiteLLM), set `MAIN_MODEL_BASE_URL` (and `MAIN_MODEL_ENGINE` if not `openai`). These two variables only apply to requests with a `model` field; the Chat UI sends none, so for the Chat UI put the model and `parameters.base_url` into `config.yml`.
 - **Requests:** `model` is required. Without `guardrails.config_id`, the server uses `--default-config-id` (`config` in this image). With several configurations in sub-folders, set `--default-config-id=<folder name>`, or every request must name one.
 - **Own configuration:** mount it at `/config`, read-only is fine. One configuration = `config.yml` at the top (id `config`); several = one sub-folder each. `actions.py` in a configuration runs as Python inside the server. Run `check-config` on every change: a broken configuration otherwise only fails (HTTP 400) on the first request that uses it.
-- **`--prefix`:** in 0.24.1 it only works with sub-folder configurations; with a single top-level `config.yml` every request returns 400. Prefer path rewriting in the ingress.
+- **`--prefix`:** in 0.24.1 and 0.25.0 it only works with sub-folder configurations; with a single top-level `config.yml` every request returns 400. Prefer path rewriting in the ingress.
 - **Streaming:** `"stream": true` needs `rails.output.streaming.enabled: true` when output rails exist. Keep `stream_first: false`, otherwise blocked text is sent before the block message.
 - **Security:** the server has no authentication and spends your LLM budget for anyone who can reach it. Keep it cluster-internal (NetworkPolicy) or behind an authenticating gateway. Keep the Chat UI off in production (`NEMO_GUARDRAILS_DISABLE_CHAT_UI=true`, the default here).
 - **Logs:** `NEMO_GUARDRAILS_LOG_LEVEL=WARNING` (default here) keeps messages, prompts and answers out of the logs; `INFO` logs all of them.
@@ -69,8 +69,8 @@ Layout:
 Build and test locally:
 
 ```bash
-git clone --depth 1 --branch v0.24.1 https://github.com/NVIDIA-NeMo/Guardrails.git upstream
-docker build -t nemo-guardrails:dev --build-arg NEMO_GUARDRAILS_VERSION=0.24.1 .
+git clone --depth 1 --branch v0.25.0 https://github.com/NVIDIA-NeMo/Guardrails.git upstream
+docker build -t nemo-guardrails:dev --build-arg NEMO_GUARDRAILS_VERSION=0.25.0 .
 tests/smoke-test.sh nemo-guardrails:dev
 ```
 
