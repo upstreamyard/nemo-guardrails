@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "NeMo Guardrails version to build (e.g. 0.24.1). Empty = latest release."
+        description: "NeMo Guardrails version to build (e.g. 0.25.0). Empty = latest release."
         required: false
         default: ""
       force:
