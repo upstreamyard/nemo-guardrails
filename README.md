@@ -2,7 +2,9 @@
 
 # NeMo Guardrails Docker image (NVIDIA NeMo Guardrails 0.25)
 
-> Have any questions, feedback or need help (e.g. setup, hardened images, etc.)? Reach out to [contact@upstreamyard.com](mailto:contact@upstreamyard.com)
+[![Running NeMo Guardrails in production? Email an engineer](https://img.shields.io/badge/Running_NeMo_Guardrails_in_production%3F-Email_an_engineer-0a7d3b?style=for-the-badge)](mailto:contact@upstreamyard.com?subject=NeMo%20Guardrails%20image%3A%20&body=What%20we%20run%20NeMo%20Guardrails%20for%3A%0D%0A%0D%0AWhere%20we%20are%20stuck%20or%20what%20we%20need%3A%0D%0A)
+
+**Questions about this image?** We build and test it, and we answer every email ourselves, usually within two days. Ask about upgrades, configuration, hardened or custom images, or anything else. A one-line question is fine: **[contact@upstreamyard.com](mailto:contact@upstreamyard.com?subject=NeMo%20Guardrails%20image%3A%20)**
 
 Production-ready, multi-arch (`amd64`, `arm64`) and signed **NeMo Guardrails Docker image**: the NVIDIA NeMo Guardrails server, an **OpenAI-compatible LLM guardrails API** that checks every user message and every model answer before it passes. Point any OpenAI client at it and you get input and output rails (jailbreak and content checks), dialog rails and PII masking in front of OpenAI, NVIDIA NIM, Azure OpenAI, vLLM, Ollama or any OpenAI-compatible model server. It **works out of the box** with a default self-check configuration, runs as non-root with a read-only root filesystem, works **air-gapped** (models included), **keeps prompts out of your logs** by default, and exports **OpenTelemetry traces** with environment variables only. Use it with Docker, Docker Compose, or Kubernetes via our **[NeMo Guardrails Helm chart](https://github.com/upstreamyard/helm-charts/tree/main/charts/nemo-guardrails)**.
 
@@ -207,6 +209,8 @@ Running the image yourself:
 
 The container works with `runAsNonRoot: true`, `readOnlyRootFilesystem: true` (plus an `emptyDir` at `/tmp`) and all capabilities dropped.
 
+> **Not sure about your values or manifests?** [Tell us about your setup](mailto:contact@upstreamyard.com?subject=NeMo%20Guardrails%20on%20Kubernetes%3A%20) and we'll share what we found while testing.
+
 ## Extending the image
 
 Install extra Python packages as root into `/opt/venv`, then switch back to UID `10001`. Two tested examples:
@@ -286,5 +290,19 @@ docker buildx imagetools inspect upstreamyard/nemo-guardrails:0.25 --format '{{ 
 | Our packaging (Dockerfile, scripts, config) | Apache-2.0 | – | this repository |
 
 ## Support
+
+### Talk to the people who build this image
+
+Email **[contact@upstreamyard.com](mailto:contact@upstreamyard.com?subject=NeMo%20Guardrails%20image%3A%20&body=What%20we%20run%20NeMo%20Guardrails%20for%3A%0D%0A%0D%0AWhere%20we%20are%20stuck%20or%20what%20we%20need%3A%0D%0A)**. The maintainers of this image read and answer it.
+
+You can write to us about:
+
+- **setup:** configuration, connecting NeMo Guardrails to your other services, Kubernetes manifests;
+- **problems:** a failing upgrade, a container that won't start, errors you can't explain;
+- **security:** hardened or minimal images, custom base images, CVEs in the image.
+
+Not sure if your question fits? Send it anyway. Two sentences about what you run and where you're stuck are enough.
+
+### Bugs
 
 Issues with the image: [open an issue here](https://github.com/upstreamyard/nemo-guardrails/issues). Questions about NeMo Guardrails itself: [NeMo Guardrails on GitHub](https://github.com/NVIDIA-NeMo/Guardrails).
